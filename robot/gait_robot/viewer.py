@@ -227,6 +227,7 @@ class Viewer:
                     self.joint_panel.content = self.joints(snap)
                     if self.goto is not None:
                         self.goto_panel.show(snap.get("goto"))
+                        self.goto_panel.set_top(snap.get("max_speed"))
                     self.timing_panel.content = self.timing(snap)
                 except Exception as e:  # noqa: BLE001 -- drawing must never stop the robot
                     print(f"viewer: {e!r}\r")

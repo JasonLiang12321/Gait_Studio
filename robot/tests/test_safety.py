@@ -227,3 +227,12 @@ def test_timing_breakdown_after_a_window(monkeypatch):
     assert set(rep) >= {"read state", "inputs", "observe", "policy", "control", "send",
                         "total", "period"}
     assert all(0 <= mean <= mx for mean, mx in rep.values())
+
+
+def test_policy_targets_are_not_clipped_to_the_joint_range():
+    """As in training (no actuator ctrlrange): a target past a joint limit is sent as is,
+    for the torque it gives; only the motors limit torque."""
+    p = object.__new__(runtime.DeployPolicy)
+    p.default_pos, p.action_scale = np.zeros(2), np.full(2, 0.5)
+    p.q_min, p.q_max = -np.ones(2) * 0.5, np.ones(2) * 0.5
+    np.testing.assert_allclose(p.target(np.array([-4.0, 0.4])), [-2.0, 0.2])

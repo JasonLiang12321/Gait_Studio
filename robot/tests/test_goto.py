@@ -249,3 +249,22 @@ def test_unknown_source_refused():
     ctl.goto.request(source="/nope")
     ctl.step(S, Input())
     assert ctl.goto.source == LEG and ctl.goto.state == "refused"
+
+
+def test_goto_panel_top_speed_follows_the_policy():
+    """A switch to a faster or slower policy moves the top-speed slider's end."""
+    import viser
+    from gait_robot.goto_panel import GoToPanel
+
+    srv = viser.ViserServer(port=0, verbose=False)
+    try:
+        p = GoToPanel(srv.gui, send=lambda **k: None, max_speed=0.7)
+        p.speed.value = 0.7
+        p.set_top(1.33)
+        assert p.speed.max == 1.33 and p.speed.value == 0.7
+        p.set_top(0.5)
+        assert p.speed.max == 0.5 and p.speed.value == 0.5
+        p.set_top(None)  # (no twist command: unchanged)
+        assert p.speed.max == 0.5
+    finally:
+        srv.stop()

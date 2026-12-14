@@ -1,7 +1,8 @@
 """The "Go to distance" folder, shared by gait-robot's viewer and gait-robot-sim's.
 
 Controls: the odometry to steer by, a distance (m; negative walks backwards), a top speed,
-Execute and Stop. Below them, what the go-to layer reports (odometry.GoTo.status): its state,
+Execute and Stop. The top speed's range follows the running policy (set_top: a switch
+changes it). Below them, what the go-to layer reports (odometry.GoTo.status): its state,
 how far it has come and still has to go, how far it is off the line, and the selected
 odometry's pose (for a topic: whether it is alive, its rate and frames). In the simulator it
 also shows the distance really walked (ground truth).
@@ -40,6 +41,20 @@ class GoToPanel:
             go.on_click(lambda e: self._click(e.target.value))
             self.panel = gui.add_html(self.html(None))
         self._shown = None
+        self._top = round(float(max_speed), 2)
+
+    def set_top(self, max_speed: float | None) -> None:
+        """The running policy's top speed: the slider's end (after a switch). A set speed
+        above it comes down to it; one below it stays."""
+        if not max_speed or max_speed <= 0:
+            return
+        top = round(float(max_speed), 2)
+        if top == self._top:
+            return
+        self._top = top
+        if float(self.speed.value) > top:
+            self.speed.value = top
+        self.speed.max = top
 
     def _click(self, which: str) -> None:
         if which == "Stop":

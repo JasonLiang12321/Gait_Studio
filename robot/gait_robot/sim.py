@@ -294,6 +294,8 @@ class _Viewer:
             self.policy.update(status, age, self.sim.d.qpos, offset)
             st = status.get("goto") if status and age < 1.0 else None
             self.goto_panel.show(st, self._goto_truth(st))
+            if status and age < 1.0:  # (a policy switch changes the top speed)
+                self.goto_panel.set_top(status.get("max_speed"))
 
 
 def main() -> None:

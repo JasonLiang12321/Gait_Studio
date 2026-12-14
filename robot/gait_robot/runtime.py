@@ -5,7 +5,7 @@ Every control step (50 Hz):
     state   <- backend.read()                 joint angles / velocities, pelvis IMU
     obs     <- the policy.yaml terms           each one rebuilds a training observation term
     action  <- policy.onnx(obs)
-    target  <- default pose + action * action scale, clipped to the joint range
+    target  <- default pose + action * action scale (not clipped: as in training)
     backend.send(target, kp, kd)              the motors' PD does the rest
 
 Modes (Controller):
@@ -303,7 +303,12 @@ class DeployPolicy:
         return self.last_action
 
     def target(self, action: np.ndarray) -> np.ndarray:
-        return np.clip(self.default_pos + action * self.action_scale, self.q_min, self.q_max)
+        """The joint targets, not clipped to the joint range: training never clips them (the
+        actuators have no ctrlrange), only the motor torque is limited. A policy may aim past
+        a limit for more torque (zombie_shamble's waist holds its forward arms that way);
+        clipping cut that torque and threw the torso back on a stop. ~/sim2real does not
+        clip either."""
+        return self.default_pos + action * self.action_scale
 
 
 # -- modes and the loop --------------------------------------------------------------------------
