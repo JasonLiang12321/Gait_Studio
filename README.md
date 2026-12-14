@@ -158,12 +158,12 @@ Export the fine-tune run's last checkpoint, `model_3999.pt`.
 
 **Training time** with the defaults (8192 robots, one RTX 4090, measured on five gaits):
 
-| Run | Time |
-|---|---|
-| teacher | ~2 h (up to 2 h 25 min) |
-| distill | ~16 min |
-| fine-tune | ~1 h 45 min |
-| **total** | **~4 h** |
+| Run | Iterations | Time |
+|---|---|---|
+| teacher | 6000 | ~2 h (up to 2 h 25 min) |
+| distill | 1000 | ~16 min |
+| fine-tune | 4000 | ~1 h 45 min |
+| **total** | **11000** | **~4 h** |
 
 Fewer robots (`--env.scene.num-envs`) or a smaller GPU take longer.
 
