@@ -1,5 +1,26 @@
 # G1 Gait Studio
 
+<table align="center">
+  <tr>
+    <td><img src="docs/media/placeholder_geto.png" width="190" alt="Geto walking"></td>
+    <td align="center"><b>➜</b></td>
+    <td><img src="docs/media/geto_walk_studio.gif" width="190" alt="Geto's walk designed in Gait Studio"></td>
+    <td align="center"><b>➜</b></td>
+    <td><img src="docs/media/geto_walk_sim.gif" width="190" alt="The trained policy walking at 0.4 m/s in simulation"></td>
+    <td align="center"><b>➜</b></td>
+    <td><img src="docs/media/placeholder_real.png" width="190" alt="The policy on the real G1"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Geto walking</sub></td>
+    <td></td>
+    <td align="center"><sub>Gait Studio</sub></td>
+    <td></td>
+    <td align="center"><sub>Simulation</sub></td>
+    <td></td>
+    <td align="center"><sub>Real life</sub></td>
+  </tr>
+</table>
+
 Design the *style* of a walk for the Unitree G1 in your browser. Train a policy that walks
 in that style at any speed, from standing still up to the speed you designed. Then try it in
 a simulator and run it on the real robot.
