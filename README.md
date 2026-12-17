@@ -2,13 +2,13 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/media/GETO_WALK_CROPPED.gif" width="180" alt="Geto walking"></td>
+    <td align="center"><img src="docs/media/GETO_WALK_CROPPED.gif" width="140" alt="Geto walking"></td>
     <td align="center"><b>➜</b></td>
-    <td align="center"><img src="docs/media/geto_walk_studio.gif" width="180" alt="Geto's walk designed in Gait Studio"></td>
+    <td align="center"><img src="docs/media/geto_walk_studio.gif" width="140" alt="Geto's walk designed in Gait Studio"></td>
     <td align="center"><b>➜</b></td>
-    <td align="center"><img src="docs/media/geto_walk_sim.gif" width="180" alt="The trained policy walking at 0.4 m/s in simulation"></td>
+    <td align="center"><img src="docs/media/geto_walk_sim.gif" width="140" alt="The trained policy walking at 0.4 m/s in simulation"></td>
     <td align="center"><b>➜</b></td>
-    <td align="center"><img src="docs/media/geto_real.gif" width="180" alt="The policy on the real G1"></td>
+    <td align="center"><img src="docs/media/geto_real.gif" width="140" alt="The policy on the real G1"></td>
   </tr>
   <tr>
     <td align="center"><sub>Reference animation</sub></td>
