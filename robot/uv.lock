@@ -375,6 +375,16 @@ wheels = [
 ]
 
 [[package]]
+name = "far-unitree-sdk"
+version = "0.1.8"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ab/d1/62b94f32aeaf2432655535ae628fd669b362ef337eccf409cb2982e08038/far_unitree_sdk-0.1.8-cp310-cp310-manylinux_2_31_aarch64.whl", hash = "sha256:83e7d13a082bf943ae995e8f70d54cce72759252cd11432dd838eb1fcaadad75", size = 11746102, upload-time = "2026-09-11T23:14:39.777Z" },
+    { url = "https://files.pythonhosted.org/packages/b0/0d/ed3bab7e642aafc67451aef72c8e9b251ee0e647f52b89eea388af834af7/far_unitree_sdk-0.1.8-cp311-cp311-manylinux_2_31_aarch64.whl", hash = "sha256:0346b0fbfaa1a6f6455de99e1fb65f311279ff65e9666cb9f600a402079e840c", size = 11747312, upload-time = "2026-09-11T23:14:44.446Z" },
+    { url = "https://files.pythonhosted.org/packages/12/ef/c9c9223c4fb19637d5364b714d860905ce22e08ce270cb2bce316a57e9a4/far_unitree_sdk-0.1.8-cp312-cp312-manylinux_2_31_aarch64.whl", hash = "sha256:270d648fd924f0253f3ac2bf044418cc3618bcf1d6f2ef7482ec92c99d18e4cc", size = 11746966, upload-time = "2026-09-11T23:14:49.209Z" },
+]
+
+[[package]]
 name = "flatbuffers"
 version = "25.12.19"
 source = { registry = "https://pypi.org/simple" }
@@ -409,7 +419,7 @@ dependencies = [
 
 [package.optional-dependencies]
 g1 = [
-    { name = "unitree-interface", marker = "python_full_version < '3.11' and platform_machine == 'aarch64'" },
+    { name = "far-unitree-sdk", marker = "python_full_version < '3.11' and platform_machine == 'aarch64'" },
     { name = "unitree-sdk2py" },
 ]
 sim = [
@@ -423,13 +433,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "far-unitree-sdk", marker = "python_full_version == '3.10.*' and platform_machine == 'aarch64' and extra == 'g1'", specifier = "==0.1.8" },
     { name = "mujoco", specifier = "==3.11.0" },
     { name = "mujoco", marker = "extra == 'sim'", specifier = "==3.11.0" },
     { name = "numpy" },
     { name = "onnxruntime" },
     { name = "pyyaml" },
     { name = "pyzmq", specifier = ">=27.3.0" },
-    { name = "unitree-interface", marker = "python_full_version == '3.10.*' and platform_machine == 'aarch64' and extra == 'g1'", path = "third_party/wheels/unitree_interface-0.1.0-cp310-cp310-linux_aarch64.whl" },
     { name = "unitree-sdk2py", marker = "extra == 'g1'", git = "https://github.com/EGalahad/unitree_sdk2_python.git?rev=df04a6b1924f913a45186d77ebf89d7d2a8102af" },
     { name = "viser", specifier = ">=1.1.1" },
 ]
@@ -1637,14 +1647,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
-]
-
-[[package]]
-name = "unitree-interface"
-version = "0.1.0"
-source = { path = "third_party/wheels/unitree_interface-0.1.0-cp310-cp310-linux_aarch64.whl" }
-wheels = [
-    { filename = "unitree_interface-0.1.0-cp310-cp310-linux_aarch64.whl", hash = "sha256:6c5f07297d0a456c4df887fb8121f5ca722ebd76df420ad778a08b173dd18844" },
 ]
 
 [[package]]

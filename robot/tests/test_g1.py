@@ -90,6 +90,16 @@ def test_stale_when_the_robot_tick_stops(monkeypatch):
     assert b.read() is not None
 
 
+def test_a_tick_that_never_moves_is_ignored(monkeypatch):
+    """far-unitree-sdk 0.1.8 exposes tick but leaves it 0: no stale check, not always stale."""
+    t = [100.0]
+    monkeypatch.setattr(g1mod.time, "monotonic", lambda: t[0])
+    b, robot, _ = _backend()
+    for _ in range(3):
+        t[0] += 1.0
+        assert b.read() is not None
+
+
 def test_close_leaves_motors_at_zero(monkeypatch):
     monkeypatch.setattr(g1mod.time, "sleep", lambda s: None)
     b, robot, _ = _backend()

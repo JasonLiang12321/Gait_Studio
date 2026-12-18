@@ -156,7 +156,7 @@ and **Reset** to hang it back up. **Show reference gait** overlays the designed 
 
 ## 5. Run on the real G1
 
-**Please use the compiled cpp unitree interface wheel in robot/third_party/wheels, otherwise the python binding has a hard time keeping up with rt/lowstate**
+Robot I/O goes through `unitree_interface`, a C++ binding for the G1 from [far-unitree-sdk](https://github.com/amazon-far/unitree_sdk2) (Amazon FAR's fork of `unitree_sdk2`, on PyPI). The pure-Python SDK can't keep up with `rt/lowstate` on the Jetson. `uv sync --extra g1` installs it.
 
 Requirements: robot hanging on the gantry, **mode_machine 5**, stock rubber hands. 
 
@@ -171,7 +171,9 @@ cd <repo>/robot
 uv sync --extra g1
 ```
 
-Don't `pip install unitree-interface`; the PyPI package of that name is a different one.
+The binding only installs on the Jetson (aarch64, Python 3.10); elsewhere `gait-robot --robot g1`
+refuses to start. Don't `pip install unitree-interface`; the PyPI package of that name is a
+different one.
 
 **Run, on the Jetson:**
 
@@ -276,3 +278,9 @@ topic (`--odom-topic`, default `/g1/odom`).
 - Running a second simulator: set the same `GAIT_LINK_PORT=<base>` before both commands and
   give each one different viewer ports.
 - Tests: `uv run pytest` (root) and `cd robot && uv run pytest` (no robot needed).
+
+---
+
+## License
+
+Copyright 2026 JasonLiang12321. Licensed under the [Apache License 2.0](LICENSE).

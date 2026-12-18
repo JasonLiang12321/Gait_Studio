@@ -32,3 +32,6 @@ exports/
 PLAN.md
 deploy/
 MUJOCO_LOG.TXT
+
+# Local copies of deploy wheels (the G1 binding now comes from PyPI: far-unitree-sdk)
+robot/third_party/wheels/*.whl

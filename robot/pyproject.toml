@@ -22,19 +22,17 @@ dependencies = [
 # stand-in should step the same physics
 sim = ["mujoco==3.11.0"]
 # the real G1, as MimicLite in ~/sim2real (--robot-io inline): the unitree_sdk2py fork and
-# revision it deploys with (motion-mode release, remote) and unitree_interface, the C++ G1
-# binding (robot I/O; aarch64 / Python 3.10 only, so on the Jetson only). The binding is the
-# prebuilt wheel in third_party/wheels -- NOT PyPI's unitree-interface 0.1.0, an unrelated
-# pure-Python package of the same name. It loads CycloneDDS's libddsc / libddscxx from
-# LD_LIBRARY_PATH (on the Jetson: ~/sim2real's setup, ~/.config/sim2real/env.sh).
+# revision it deploys with (motion-mode release, remote), and unitree_interface, the C++ G1
+# binding (robot I/O), from far-unitree-sdk (github.com/amazon-far/unitree_sdk2, BSD-3-Clause;
+# it bundles its CycloneDDS). Limited to the Jetson (aarch64 / Python 3.10). NOT PyPI's
+# unitree-interface, an unrelated package with the same import name.
 g1 = [
     "unitree-sdk2py",
-    "unitree-interface==0.1.0; platform_machine == 'aarch64' and python_version == '3.10'",
+    "far-unitree-sdk==0.1.8; platform_machine == 'aarch64' and python_version == '3.10'",
 ]
 
 [tool.uv.sources]
 unitree-sdk2py = { git = "https://github.com/EGalahad/unitree_sdk2_python.git", rev = "df04a6b1924f913a45186d77ebf89d7d2a8102af" }
-unitree-interface = { path = "third_party/wheels/unitree_interface-0.1.0-cp310-cp310-linux_aarch64.whl", marker = "platform_machine == 'aarch64' and python_version == '3.10'" }
 
 [dependency-groups]
 dev = ["pytest>=8"]

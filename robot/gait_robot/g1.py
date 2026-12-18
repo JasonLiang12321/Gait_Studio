@@ -17,11 +17,10 @@ the same inline path as ~/sim2real's rl_policy/robot_io/g1.py.
   has no close(), so its object is kept alive (_KEEP) until the process ends: dropping it
   runs its C++ destructor mid-process, which aborts in CycloneDDS and left the motors damped.
 
-unitree_interface is the prebuilt aarch64 / Python 3.10 wheel in robot/third_party/wheels
-(the g1 extra installs it; not PyPI's unrelated package of the same name). It needs
-CycloneDDS 0.10.2's libddsc.so.0 / libddscxx.so.0, which it does not bundle; DDS_LIBS lists
-them (from Unitree's unitree_sdk2) and load_dds_libs loads them first, so nothing has to be
-on LD_LIBRARY_PATH.
+unitree_interface comes from PyPI's far-unitree-sdk (https://github.com/amazon-far/unitree_sdk2,
+BSD-3-Clause), installed by the g1 extra on the Jetson (aarch64 / Python 3.10); not PyPI's
+unrelated unitree-interface package. It bundles the CycloneDDS libraries it needs. Without it
+G1Backend exits before touching the robot.
 
 Connected to:
     uses     runtime.py (the Backend interface), g1_debug_mode.py (started as a subprocess)
@@ -30,14 +29,12 @@ Connected to:
 
 from __future__ import annotations
 
-import ctypes
-import platform
+import importlib.util
 import subprocess
 import sys
 import threading
 import time
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 
@@ -56,7 +53,6 @@ G1_JOINTS = (
     "right_elbow_joint", "right_wrist_roll_joint", "right_wrist_pitch_joint",
     "right_wrist_yaw_joint",
 )
-DDS_LIBS = Path(__file__).resolve().parents[1] / "third_party" / "lib" / "aarch64"
 MODE_MACHINE = 5  # the hardware the policy was trained for (checked if the state reports it)
 STALE_SECONDS = 0.05  # the robot's tick not advancing this long: no fresh state
 CLOSE_SECONDS, CLOSE_HZ = 0.3, 50  # zero sent this long at this rate on close
@@ -75,6 +71,14 @@ class Joystick:
     ry: float
 
 
+def require_binding() -> None:
+    """Fail clearly when unitree_interface (far-unitree-sdk) is not installed."""
+    if importlib.util.find_spec("unitree_interface") is None:
+        raise SystemExit(
+            "unitree_interface (the G1 C++ binding) is not installed: run `uv sync --extra g1` "
+            "in robot/ on the robot's computer (aarch64, Python 3.10).")
+
+
 def debug_mode_subprocess(domain_id: int, interface: str) -> None:
     """g1_debug_mode in its own process (its DDS participant gone before unitree_interface)."""
     cmd = [sys.executable, "-m", "gait_robot.g1_debug_mode", "--interface", interface,
@@ -84,15 +88,6 @@ def debug_mode_subprocess(domain_id: int, interface: str) -> None:
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
         raise RuntimeError("could not switch the G1 to debug mode (Unitree's motion "
                            "controller still active?)") from e
-
-
-def load_dds_libs() -> None:
-    """CycloneDDS for unitree_interface, from DDS_LIBS (on the robot's CPU only). Loaded by
-    path before the binding, its libddsc.so.0 / libddscxx.so.0 needs are already met."""
-    if platform.machine() != "aarch64":
-        return
-    for name in ("libddsc.so.0", "libddscxx.so.0"):  # libddscxx needs libddsc: this order
-        ctypes.CDLL(str(DDS_LIBS / name))
 
 
 def _remote_reader(domain_id: int, interface: str):
@@ -121,14 +116,11 @@ class G1Backend:
         self._joy = None
         self._joy_lock = threading.Lock()
         self._stop = threading.Event()
+        if iface is None:
+            require_binding()  # before debug_mode: nothing touches the robot without it
         debug_mode(domain_id, interface)
         if iface is None:
-            load_dds_libs()
-            try:
-                import unitree_interface as iface
-            except ImportError as e:
-                raise ImportError("unitree_interface is not installed: `uv sync --extra g1` "
-                                  "on the Jetson (README.md, 6d)") from e
+            import unitree_interface as iface
         self._robot = iface.create_robot(interface, iface.RobotType.G1, iface.MessageType.HG)
         _KEEP.append(self._robot)
         self._robot.set_control_mode(iface.ControlMode.PR)
@@ -139,6 +131,8 @@ class G1Backend:
             raise RuntimeError(f"the G1 reports mode_machine {int(mode)}; the policy was trained "
                                f"for {MODE_MACHINE} (different hip / wrist motors)")
         self._tick, self._tick_t = getattr(first, "tick", None), time.monotonic()
+        # trusted once it has moved: far-unitree-sdk 0.1.8 exposes tick but never fills it (0)
+        self._tick_live = False
         if remote:
             read = remote_reader(domain_id, interface)
             threading.Thread(target=self._poll_remote, args=(read,), daemon=True).start()
@@ -150,8 +144,8 @@ class G1Backend:
         now = time.monotonic()
         if tick is not None:  # the robot's own clock: not advancing = no fresh state
             if tick != self._tick:
-                self._tick, self._tick_t = tick, now
-            elif now - self._tick_t > STALE_SECONDS:
+                self._tick, self._tick_t, self._tick_live = tick, now, True
+            elif self._tick_live and now - self._tick_t > STALE_SECONDS:
                 return None
         return RobotState(
             joint_pos=np.asarray(ls.motor.q[: self.J], dtype=np.float64).copy(),
