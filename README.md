@@ -21,7 +21,7 @@
   </tr>
 </table>
 
-Design the *style* of a walk for the Unitree G1 in your browser, train a policy that walks in
+Design the **style** of a walk for the Unitree G1 in your browser, train a policy that walks in
 that style at any speed, then run it in a simulator and on the real robot.
 
 ```
